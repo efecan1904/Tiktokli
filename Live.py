@@ -13,7 +13,16 @@ SAYFA = r"""<!doctype html>
 body{margin:0;overflow:hidden;background:#123;font-family:sans-serif}
 #yazi{position:fixed;top:9%;width:100%;text-align:center;color:#ffe45c;font-size:8vmin;font-weight:bold;text-shadow:3px 3px 0 #7a0f3a}
 button{position:fixed;bottom:8px;left:8px}
+#liste{position:fixed;right:6px;top:28%;width:38vw;max-width:220px;color:#fff;font-size:3.4vmin;font-weight:bold;pointer-events:none}
+#liste div{background:#000a;border-radius:10px;padding:6px 8px;margin-bottom:6px}
 </style></head><body>
+<div id="liste">
+<div>🌹 Gül at: adın okunur</div>
+<div>🎁 Hediye at: böcekler coşar</div>
+<div>💎 100+ jeton: devleşme ve konfeti</div>
+<div>➕ Takip et: hoş geldin</div>
+<div>🔁 Paylaş: adın okunur</div>
+</div>
 <div id="yazi">Hediye at, adını okuyayım 🎁</div><button id="ses">Sesi aç</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>

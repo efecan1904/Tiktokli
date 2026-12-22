@@ -8,136 +8,140 @@ KULLANICI = "realsanalorj"
 PORT = int(os.environ.get("PORT") or os.environ.get("SERVER_PORT") or 3000)
 
 SAYFA = r"""<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hamam Böceği Diskosu</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  body{margin:0;height:100vh;overflow:hidden;font-family:"Trebuchet MS",sans-serif;
-    background:#0e5a66 linear-gradient(#ffffff22 2px,transparent 2px),linear-gradient(90deg,#ffffff22 2px,transparent 2px);
-    background-color:#0e5a66;background-size:60px 60px} /* hamam fayansi */
-  .bocek{position:absolute;bottom:8%;font-size:17vmin;animation:dans .6s infinite alternate ease-in-out}
-  .coskun .bocek{animation-duration:.2s;font-size:23vmin}
-  @keyframes dans{from{transform:translateY(0) rotate(-25deg)}to{transform:translateY(-9vh) rotate(25deg)}}
-  #yazi{position:absolute;top:18%;width:100%;text-align:center;color:#ffe45c;font-size:9vmin;
-    font-weight:bold;text-shadow:3px 3px 0 #7a0f3a;padding:0 10px;box-sizing:border-box}
-  button{position:absolute;bottom:8px;left:8px}
-  .bocek{font-size:12vmin;animation-duration:.5s;animation-delay:0s!important}
-  .coskun .bocek{font-size:15vmin}
-  .bocek:nth-of-type(even){bottom:24%}
-  .d1 .bocek{animation-name:zipla}
-  .d2 .bocek{animation-name:don;animation-duration:1s;animation-direction:normal}
-  .d3 .bocek{animation-name:kay}
-  .d4 .bocek{animation-name:titre;animation-duration:.25s}
-  .coskun.d0 .bocek,.coskun.d1 .bocek,.coskun.d2 .bocek,.coskun.d3 .bocek,.coskun.d4 .bocek{animation-duration:.2s}
-  @keyframes zipla{from{transform:scale(1.25,.7)}to{transform:translateY(-25vh) scale(.9,1.15)}}
-  @keyframes don{to{transform:rotate(360deg)}}
-  @keyframes kay{from{transform:translateX(-7vw) skewX(20deg)}to{transform:translateX(7vw) skewX(-20deg)}}
-  @keyframes titre{from{transform:scale(1.3,.8) rotate(-8deg)}to{transform:scale(.8,1.3) rotate(8deg)}}
-  .takla .bocek{animation:takla .8s linear infinite!important}
-  .ucus .bocek{animation:ucus 1.5s ease-in-out infinite!important}
-  .dev .bocek{animation:dev .7s infinite alternate!important}
-  .firil .bocek{animation:firil .5s linear infinite!important}
-  .dagil .bocek{animation:dagil 1.1s infinite alternate!important}
-  @keyframes takla{50%{transform:translateY(-30vh) rotate(180deg)}to{transform:rotate(360deg)}}
-  @keyframes ucus{50%{transform:translateY(-60vh) rotate(20deg)}}
-  @keyframes dev{to{transform:translateY(-10vh) scale(2)}}
-  @keyframes firil{to{transform:rotateY(360deg) translateY(0)}}
-  @keyframes dagil{to{transform:translate(12vw,-45vh) rotate(-200deg)}}
-  .konfeti{position:absolute;top:-10%;font-size:7vmin;animation:yag 3s linear forwards}
-  @keyframes yag{to{top:110%;transform:rotate(360deg)}}
-</style>
-</head>
-<body>
-<div id="yazi">Hediye at, adını okuyayım 🎁</div>
-<button id="ses">Sesi aç</button>
+body{margin:0;overflow:hidden;background:#123;font-family:sans-serif}
+#yazi{position:fixed;top:9%;width:100%;text-align:center;color:#ffe45c;font-size:8vmin;font-weight:bold;text-shadow:3px 3px 0 #7a0f3a}
+button{position:fixed;bottom:8px;left:8px}
+</style></head><body>
+<div id="yazi">Hediye at, adını okuyayım 🎁</div><button id="ses">Sesi aç</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-  const figurler = ['🪳','👽','🪳','🤖','🪳','🐸','🪳','🐔','🪳'];
-  for (let i = 0; i < figurler.length; i++) {
-    const b = document.createElement('div');
-    b.className = 'bocek';
-    b.textContent = figurler[i];
-    b.style.left = (2 + i * 10.5) + '%';
-    b.style.animationDelay = (-i * 0.17) + 's';
-    document.body.appendChild(b);
-  }
-  // Her 4 saniyede herkes birlikte yeni dansa gecer
-  let dans = 0;
-  setInterval(() => {
-    document.body.classList.remove('d' + dans);
-    dans = (dans + 1) % 5;
-    document.body.classList.add('d' + dans);
-  }, 4000);
+const sahne = new THREE.Scene();
+sahne.background = new THREE.Color(0x16343c);
+sahne.fog = new THREE.Fog(0x16343c, 18, 40);
+const kamera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+const cizer = new THREE.WebGLRenderer({ antialias: true });
+cizer.shadowMap.enabled = true;
+document.body.appendChild(cizer.domElement);
+function boyut() {
+  cizer.setSize(innerWidth, innerHeight);
+  kamera.aspect = innerWidth / innerHeight;
+  kamera.updateProjectionMatrix();
+}
+onresize = boyut; boyut();
+sahne.add(new THREE.HemisphereLight(0xfff2dd, 0x223344, 0.8));
+const isik = new THREE.DirectionalLight(0xffffff, 0.8);
+isik.position.set(4, 10, 6); isik.castShadow = true;
+Object.assign(isik.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 });
+sahne.add(isik);
 
-  // Dansci sirasi
-  ['🕺🏻','💃🏿','🕺🏽','💃🏼','🕺🏿','💃🏾'].forEach((f, i) => {
-    const b = document.createElement('div');
-    b.className = 'bocek';
-    b.textContent = f;
-    b.style.left = (4 + i * 16) + '%';
-    b.style.bottom = '45%';
-    document.body.appendChild(b);
-  });
-
-  const yazi = document.getElementById('yazi');
-  const kuyruk = [];
-  let mesgul = false;
-
-  document.getElementById('ses').onclick = (e) => {
-    speechSynthesis.speak(new SpeechSynthesisUtterance('Ses açıldı'));
-    e.target.remove();
-  };
-
-  const hareketler = ['takla','ucus','dev','firil','dagil'];
-  const bekleme = 'Hediye at, adını okuyayım 🎁';
-  function sirada() {
-    if (mesgul || !kuyruk.length) return;
-    mesgul = true;
-    const v = kuyruk.shift();
-    let metin, hareket;
-    if (v.tur === 'takip') { metin = `${v.isim} takip etti, hoş geldin!`; hareket = 'ucus'; }
-    else if (v.tur === 'paylasim') { metin = `${v.isim} yayını paylaştı, sağ ol!`; hareket = 'firil'; }
-    else {
-      metin = `${v.isim}, teşekkürler!`;
-      // her hediyenin kendi hareketi var; pahali hediyede hepsi dev olur ve konfeti yagar
-      const kod = [...v.hediye].reduce((t, c) => t + c.charCodeAt(0), 0);
-      hareket = v.deger >= 100 ? 'dev' : hareketler[kod % hareketler.length];
-      if (v.deger >= 100) konfeti();
+const mat = (renk) => new THREE.MeshStandardMaterial({ color: renk, roughness: 0.4 });
+for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) { // fayans
+  const f = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 1.45), mat((x + z) % 2 ? 0xd9e6e4 : 0x3f8c93));
+  f.position.set(x * 1.5, -0.05, z * 1.5); f.receiveShadow = true; sahne.add(f);
+}
+function parca(grup, geo, renk, x, y, z, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Mesh(geo, mat(renk));
+  m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true;
+  grup.add(m); return m;
+}
+const top_ = new THREE.SphereGeometry(1, 20, 16);
+const cubuk = new THREE.CylinderGeometry(0.06, 0.06, 1, 8);
+cubuk.translate(0, -0.5, 0);
+function uzuv(g, renk, x, y, aci) {
+  const u = parca(g, cubuk, renk, x, y, 0); u.rotation.z = aci; u.userData.aci = aci; return u;
+}
+const figurler = [];
+function figur(tur, x, z, renk) {
+  const g = new THREE.Group(), uz = [];
+  if (tur === 'bocek') {
+    parca(g, top_, 0x6b2f14, 0, 1.05, 0, 0.45, 0.75, 0.3);
+    parca(g, top_, 0x3d1a0a, 0, 1.9, 0.05, 0.32, 0.28, 0.28);
+    for (const s of [-1, 1]) {
+      parca(g, top_, 0xffffff, s * 0.13, 1.98, 0.3, 0.09, 0.09, 0.09);
+      parca(g, top_, 0x000000, s * 0.13, 1.98, 0.38, 0.045, 0.045, 0.045);
+      uzuv(g, 0x2a1208, s * 0.18, 2.1, s * 2.6);
+      for (const y of [1.45, 1.1]) uz.push(uzuv(g, 0x2a1208, s * 0.38, y, s * 1.7));
+      uz.push(uzuv(g, 0x2a1208, s * 0.2, 0.6, s * 0.35));
     }
-    yazi.textContent = metin;
-    document.body.classList.add(hareket);
-    const s = new SpeechSynthesisUtterance(metin);
-    s.lang = 'tr-TR';
-    speechSynthesis.speak(s);
-    setTimeout(() => {
-      document.body.classList.remove(hareket);
-      yazi.textContent = bekleme;
-      mesgul = false;
-      sirada();
-    }, 4500);
-  }
-  function konfeti() {
-    for (let i = 0; i < 40; i++) {
-      const k = document.createElement('div');
-      k.className = 'konfeti';
-      k.textContent = ['🎉','⭐','💖','💎'][i % 4];
-      k.style.left = Math.random() * 95 + '%';
-      k.style.animationDelay = Math.random() + 's';
-      document.body.appendChild(k);
-      setTimeout(() => k.remove(), 4500);
+  } else { // insan, uzayli, robot, kurbaga
+    parca(g, top_, renk, 0, 1.15, 0, 0.35, 0.55, 0.25);
+    parca(g, top_, tur === 'insan' ? [0xf1c9a5, 0xc68642, 0x6b4226][Math.abs(Math.round(x)) % 3] : renk, 0, 1.95, 0, 0.33, 0.33, 0.33);
+    for (const s of [-1, 1]) {
+      parca(g, top_, 0x000000, s * 0.12, 2, 0.3, 0.06, 0.06, 0.06);
+      uz.push(uzuv(g, renk, s * 0.3, 1.5, s * 2.2), uzuv(g, renk, s * 0.17, 0.7, s * 0.2));
     }
   }
-  function olay(v) { if (kuyruk.length < 20) kuyruk.push(v); sirada(); }
-  new EventSource('/olay').onmessage = (e) => olay(JSON.parse(e.data));
+  g.position.set(x, 0, z); sahne.add(g);
+  figurler.push({ g, uz, x, z, i: figurler.length });
+}
+[-2.4, -0.8, 0.8, 2.4].forEach((x) => figur('bocek', x, 1.5));
+[-1.6, 0, 1.6].forEach((x) => figur('bocek', x, -0.5));
+figur('uzayli', -3, -2.5, 0x8fd14f); figur('insan', -1.2, -2.8, 0xe0245e);
+figur('robot', 0.6, -2.8, 0x9aa7b5); figur('insan', 2.2, -2.6, 0x2a7de1);
+figur('kurbaga', 3.6, -2.4, 0x3ca63c);
 
-  // Deneme modu: ekrana tiklayinca sahte gul gelir
-  if (location.search.includes('test'))
-    document.body.addEventListener('click', () => {
-      const h = ['Rose','TikTok','Finger Heart','Doughnut','Galaxy'][Math.floor(Math.random() * 5)];
-      olay({ tur: 'hediye', isim: 'Ayşe', hediye: h, adet: 3, deger: h === 'Galaxy' ? 3000 : 3 });
-    });
-</script></body></html>"""
+const konfetiler = [];
+function konfeti() {
+  for (let i = 0; i < 120; i++) {
+    const k = parca(sahne, new THREE.BoxGeometry(0.12, 0.02, 0.12), Math.random() * 0xffffff, Math.random() * 10 - 5, 5 + Math.random() * 4, Math.random() * 6 - 3);
+    konfetiler.push(k);
+  }
+}
+
+let hareket = '', mesgul = false;
+const kuyruk = [], yazi = document.getElementById('yazi'), bekleme = yazi.textContent;
+document.getElementById('ses').onclick = (e) => {
+  speechSynthesis.speak(new SpeechSynthesisUtterance('Ses açıldı'));
+  e.target.remove();
+};
+function sirada() {
+  if (mesgul || !kuyruk.length) return;
+  mesgul = true;
+  const v = kuyruk.shift();
+  let metin = `${v.isim}, teşekkürler!`;
+  if (v.tur === 'takip') metin = `${v.isim} takip etti, hoş geldin!`;
+  if (v.tur === 'paylasim') metin = `${v.isim} yayını paylaştı, sağ ol!`;
+  const kod = [...(v.hediye || v.tur)].reduce((t, c) => t + c.charCodeAt(0), 0);
+  hareket = v.deger >= 100 ? 'dev' : ['takla', 'ucus', 'firil', 'dagil'][kod % 4];
+  if (v.deger >= 100) konfeti();
+  yazi.textContent = metin;
+  const s = new SpeechSynthesisUtterance(metin);
+  s.lang = 'tr-TR'; speechSynthesis.speak(s);
+  setTimeout(() => { hareket = ''; yazi.textContent = bekleme; mesgul = false; sirada(); }, 4500);
+}
+function olay(v) { if (kuyruk.length < 20) kuyruk.push(v); sirada(); }
+new EventSource('/olay').onmessage = (e) => olay(JSON.parse(e.data));
+if (location.search.includes('test'))
+  cizer.domElement.onclick = () => olay({ tur: 'hediye', isim: 'Ayşe', hediye: 'Rose', deger: Math.random() < 0.3 ? 500 : 1 });
+
+function ciz(ms) {
+  const t = ms / 1000, dans = Math.floor(t / 4) % 4;
+  for (const { g, uz, x, z, i } of figurler) {
+    const r = t * (hareket ? 12 : 7);
+    g.position.set(x, Math.abs(Math.sin(r / 2)) * (dans === 1 ? 0.8 : 0.25), z);
+    g.rotation.set(0, dans === 2 ? t * 4 : Math.sin(r / 3) * 0.5, dans === 3 ? Math.sin(r / 2) * 0.35 : 0);
+    g.scale.setScalar(hareket === 'dev' ? 1.5 : 1);
+    if (dans === 0) g.position.x += Math.sin(r / 2) * 0.35;
+    if (hareket === 'takla') { g.rotation.x = t * 8; g.position.y += 1; }
+    if (hareket === 'ucus') g.position.y += 2 + Math.sin(t * 3 + i);
+    if (hareket === 'firil') g.rotation.y = t * 14;
+    if (hareket === 'dagil') { g.position.x += Math.sin(t * 3 + i * 2); g.position.z += Math.cos(t * 3 + i * 2); }
+    uz.forEach((u, n) => { u.rotation.z = u.userData.aci + Math.sin(r + n * 1.7 + i) * 0.6; });
+  }
+  for (const k of konfetiler) { k.position.y -= 0.04; k.rotation.x += 0.1; k.rotation.z += 0.07; }
+  while (konfetiler.length && konfetiler[0].position.y < -3) sahne.remove(konfetiler.shift());
+  // elde tutulan kamera: yavas donus + titreme
+  const uzak = kamera.aspect < 0.8 ? 11 : 8, a = Math.sin(t * 0.25) * 0.45;
+  kamera.position.set(Math.sin(a) * uzak + Math.sin(t * 7) * 0.02, 3.6 + Math.sin(t * 1.3) * 0.25 + Math.sin(t * 9) * 0.015, Math.cos(a) * uzak);
+  kamera.lookAt(Math.sin(t * 0.9) * 0.2, 1.3, 0);
+  cizer.render(sahne, kamera);
+  requestAnimationFrame(ciz);
+}
+requestAnimationFrame(ciz);
+</script></body></html>
+"""
 
 ekranlar = set()
 
